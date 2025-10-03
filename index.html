@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neon Tic Tac Toe (Bot Mode)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #1a1a2e;
+      --cell-bg: #16213e;
+      --border: #0f3460;
+      --x-color: #39b5e0;
+      --o-color: #e94560;
+      --winner: #50fa7b;
+      --text: #e0e0e0;
+      --max-w: 400px;
+    }
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:'Inter',sans-serif;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+      flex-direction:column;
+      padding:1rem;
+    }
+    .game-container{
+      width:100%;
+      max-width:var(--max-w);
+      background:#11182733;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:1rem;
+    }
+    .board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0;}
+    .cell{aspect-ratio:1/1;background:var(--cell-bg);display:flex;align-items:center;justify-content:center;
+      font-size:2rem;font-weight:700;border:2px solid var(--border);cursor:pointer;color:var(--text);}
+    .cell.x{color:var(--x-color);text-shadow:0 0 8px var(--x-color);}
+    .cell.o{color:var(--o-color);text-shadow:0 0 8px var(--o-color);}
+    .cell.winner{background:var(--winner)!important;color:#000;}
+    .controls{display:flex;gap:0.5rem;}
+    .btn{flex:1;padding:0.5rem;border:none;border-radius:8px;cursor:pointer;font-weight:600;}
+    .restart{background:var(--x-color);color:#fff;}
+    .reset{background:var(--o-color);color:#fff;}
+    .status{text-align:center;margin:0.5rem 0;font-weight:600;}
+    .ad-container{margin-top:1rem;text-align:center;}
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <h2 style="text-align:center;">Neon Tic Tac Toe</h2>
+    <div class="status" id="status">Player X ki baari</div>
+    <div class="board" id="board">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+    <div class="controls">
+      <button class="btn restart" id="restartBtn">Phir se Shuru Karein</button>
+      <button class="btn reset" id="resetScoreBtn">Score Reset Karein</button>
+    </div>
+  </div>
+
+  <!-- Adsterra Banner niche -->
+  <div class="ad-container">
+    <script type="text/javascript">
+      atOptions = {
+        'key' : 'd66263258959521b5addebfcdb8fa8e6',
+        'format' : 'iframe',
+        'height' : 60,
+        'width' : 468,
+        'params' : {}
+      };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/d66263258959521b5addebfcdb8fa8e6/invoke.js"></script>
+  </div>
+
+  <script>
+    const cells=document.querySelectorAll('.cell');
+    const statusEl=document.getElementById('status');
+    const restartBtn=document.getElementById('restartBtn');
+    const resetBtn=document.getElementById('resetScoreBtn');
+    let board=Array(9).fill(null);
+    let current='X';let active=true;
+    const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    function checkWin(){
+      for(let combo of wins){
+        const [a,b,c]=combo;
+        if(board[a]&&board[a]===board[b]&&board[a]===board[c]){
+          combo.forEach(i=>cells[i].classList.add('winner'));
+          return board[a];
+        }
+      }
+      return null;
+    }
+
+    function handleMove(idx,player){
+      if(!active||board[idx])return;
+      board[idx]=player;
+      cells[idx].textContent=player;
+      cells[idx].classList.add(player.toLowerCase());
+      const win=checkWin();
+      if(win){statusEl.textContent=`Player ${win} jeet gaye`;active=false;return true;}
+      if(board.every(Boolean)){statusEl.textContent="Match draw hua!";active=false;return true;}
+      return false;
+    }
+
+    function handleClick(e){
+      const idx=[...cells].indexOf(e.target);
+      if(current!=='X') return; // user is always X
+      if(handleMove(idx,'X'))return;
+      current='O';statusEl.textContent="Bot soch raha hai...";
+      setTimeout(botMove,500);
+    }
+
+    function botMove(){
+      if(!active)return;
+      let move=findBestMove('O') || findBestMove('X') || randomMove();
+      if(handleMove(move,'O'))return;
+      current='X';statusEl.textContent="Player X ki baari";
+    }
+
+    function findBestMove(player){
+      for(let combo of wins){
+        let [a,b,c]=combo;
+        let vals=[board[a],board[b],board[c]];
+        if(vals.filter(v=>v===player).length===2 && vals.includes(null)){
+          return combo[vals.indexOf(null)];
+        }
+      }
+      return null;
+    }
+
+    function randomMove(){
+      let empties=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+      return empties[Math.floor(Math.random()*empties.length)];
+    }
+
+    function restart(){
+      board.fill(null);active=true;current='X';
+      cells.forEach(c=>{c.textContent='';c.className='cell';});
+      statusEl.textContent="Player X ki baari";
+    }
+
+    cells.forEach(c=>c.addEventListener('click',handleClick));
+    restartBtn.onclick=()=>restart();
+    resetBtn.onclick=()=>restart();
+  </script>
+</body>
+</html>
